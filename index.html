@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -111,6 +111,69 @@
   html[data-lite] .aurw,html[data-lite] .spot{display:none}
   html[data-lite] h1{animation:rise .85s cubic-bezier(.2,.7,.2,1) .15s forwards}
   html[data-lite] .ring{animation:rise .85s cubic-bezier(.2,.7,.2,1) .05s forwards}
+
+  /* =====================================================================
+     HOME SCREEN + PAGER  (home screen first, original page to its left)
+     ===================================================================== */
+  html,body{height:100%;overflow:hidden}
+  :root{--vh:100vh;--pad-top:max(64px,calc(env(safe-area-inset-top) + 52px));--bot:max(14px,env(safe-area-inset-bottom));--dockH:92px}
+  @supports (height:100dvh){:root{--vh:100dvh}}
+  :root{--is:clamp(44px,min(17vw,calc((var(--vh) - var(--pad-top) - var(--dockH) - var(--bot) - 60px)/6 - 26px)),72px);--ds:var(--is)}
+
+  .pager{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pager::-webkit-scrollbar{display:none}
+  .pager.dragging{scroll-snap-type:none}
+  .page{flex:0 0 100%;width:100%;height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always}
+  .page.orig{overflow-y:auto;overflow-x:hidden}
+  .page.home{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+  .homewrap{position:absolute;left:0;right:0;top:var(--pad-top);bottom:calc(var(--bot) + var(--dockH) + 44px);padding:0 clamp(10px,4.5vw,22px)}
+  .grid{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
+  .app{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;padding:0 2px;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+  .app[hidden]{display:none}
+  .app.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}
+  .ai{display:block;width:var(--is);height:var(--is);border-radius:22.5%;object-fit:cover;background:var(--chip);border:1px solid var(--line);box-shadow:0 5px 16px rgba(0,0,0,.28);transition:transform .18s ease-out,filter .18s;-webkit-user-drag:none}
+  .app:active .ai{transform:scale(.9);filter:brightness(.8)}
+  .al{max-width:100%;margin-top:6px;font:500 11.5px/1.2 "IBM Plex Sans",system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+  html[data-theme="light"] .al{text-shadow:none}
+  html[data-theme="light"] .ai{box-shadow:0 5px 14px rgba(20,34,28,.22)}
+  .app:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:14px}
+
+  .dock{position:absolute;left:12px;right:12px;bottom:var(--bot);height:var(--dockH);display:flex;align-items:center;justify-content:space-evenly;padding:0 10px;border-radius:34px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .dock:empty{display:none}
+  .dock .app{flex:none;padding:0}
+  .dock .ai{width:var(--ds);height:var(--ds)}
+  .dock .al{display:none}
+  .dock .app:nth-child(n+5){display:none}
+
+  .dots{position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:flex;gap:2px;padding:2px 6px;border-radius:999px;background:var(--chip);transition:bottom .45s cubic-bezier(.2,.7,.2,1)}
+  html[data-page="home"] .dots{bottom:calc(var(--bot) + var(--dockH) + 14px)}
+  html[data-page="orig"] .dots{bottom:max(14px,env(safe-area-inset-bottom))}
+  .dots button{position:relative;width:20px;height:20px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dots button::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--muted);opacity:.5;transition:opacity .3s,background-color .3s,transform .3s}
+  .dots button[aria-current="true"]::before{background:var(--ink);opacity:1;transform:scale(1.15)}
+  .dots button:focus-visible{outline:3px solid var(--accent);border-radius:50%}
+  html[data-page="orig"] .progress{opacity:1}
+  html[data-page="home"] .progress{opacity:0}
+  .progress{transition:opacity .3s}
+
+  /* LAPTOP / DESKTOP: Launchpad-style grid with a floating Mac-style dock */
+  @media (min-width:900px){
+    :root{--is:clamp(72px,10vh,96px);--ds:62px;--pad-top:96px;--dockH:84px}
+    .homewrap{left:50%;right:auto;width:min(1000px,92vw);transform:translateX(-50%);padding:0;display:flex;overflow-y:auto;scrollbar-width:none}
+    .homewrap::-webkit-scrollbar{display:none}
+    .grid{height:auto;width:100%;margin:auto 0;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;row-gap:clamp(18px,4vh,38px)}
+    .al{font-size:14px;margin-top:10px}
+    .dock{left:50%;right:auto;transform:translateX(-50%);width:auto;gap:16px;padding:0 20px;border-radius:26px;justify-content:center}
+    .dock .app:nth-child(n+5){display:flex}
+  }
+  @media (min-width:900px) and (hover:hover){
+    .grid .app:hover .ai{transform:translateY(-4px) scale(1.06)}
+    .dock .app{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+    .dock .app:hover{transform:translateY(-12px) scale(1.32)}
+    .dock .app:hover + .app,.dock .app:has(+ .app:hover){transform:translateY(-5px) scale(1.12)}
+  }
+  html[data-lite] .dock{backdrop-filter:none;-webkit-backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -119,6 +182,8 @@
 <div class="progress" id="progress"></div>
 <button id="toggle" type="button" title="Click: switch theme. Double-click: lite mode for older devices" aria-label="Switch between dark and light theme. Double-click for lite mode, a lighter version for older devices">Light mode</button>
 
+<div class="pager" id="pager">
+<section class="page orig" id="orig" aria-label="All projects">
 <main>
   <header>
     <div class="ring"><img class="photo" src="harris.png" alt="Photo of Harris Ali" onerror="this.parentNode.style.display='none'"></div>
@@ -131,6 +196,14 @@
   <ul id="list"></ul>
   <p class="tip">Page feeling slow? Double-click (or double-tap) the theme button for a lighter, faster version.</p>
 </main>
+</section>
+<section class="page home" id="home" aria-label="Home screen">
+  <div class="homewrap"><nav class="grid" id="grid" aria-label="Apps"></nav></div>
+  <div class="dock" id="dock" aria-label="Recent apps"></div>
+</section>
+</div>
+<script>var _p=document.getElementById("pager");_p.scrollLeft=_p.clientWidth;</script>
+<div class="dots" id="dots" role="tablist" aria-label="Pages"><button type="button" data-go="0" aria-label="All projects page"></button><button type="button" data-go="1" aria-label="Home screen" aria-current="true"></button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -239,12 +312,17 @@ async function findIcon(url){
     return new URL("apple-touch-icon.png", base).href;
   }catch(e){ return ""; }
 }
+const iconCache = new Map();
+function getIcon(url){
+  if (!iconCache.has(url)) iconCache.set(url, findIcon(url).then(src => src ? new Promise(res => {
+    const t = new Image(); t.onload = () => res(src); t.onerror = () => res(""); t.src = src;
+  }) : ""));
+  return iconCache.get(url);
+}
 function loadIcon(li, url){
-  findIcon(url).then(src => {
+  getIcon(url).then(src => {
     if (!src) return;
-    const t = new Image();
-    t.onload = () => { li.querySelector(".icon").src = src; li.classList.add("has-icon"); };
-    t.src = src;
+    li.querySelector(".icon").src = src; li.classList.add("has-icon");
   });
 }
 
@@ -337,7 +415,7 @@ if (fine) addEventListener("pointermove", e => {
   mx = e.clientX; my = e.clientY;
   if (!raf) raf = requestAnimationFrame(() => { spot.style.setProperty("--sx", mx + "px"); spot.style.setProperty("--sy", my + "px"); raf = 0; });
 });
-const root = document.documentElement;
+const root = document.documentElement, orig = document.getElementById("orig");
 let target = 0, cur = 0, running = false;
 function frame(){
   cur += (target - cur) * .09;
@@ -346,13 +424,96 @@ function frame(){
   bar.style.transform = `scaleX(${cur})`;
 }
 function onScroll(){
-  const h = root.scrollHeight - innerHeight;
-  target = h > 0 ? Math.min(1, scrollY / h) : 0;
+  const h = orig.scrollHeight - orig.clientHeight;
+  target = h > 0 ? Math.min(1, orig.scrollTop / h) : 0;
   if (!running){ running = true; requestAnimationFrame(frame); }
 }
-addEventListener("scroll", onScroll, { passive: true });
+orig.addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);
 onScroll();
+
+
+/* ================= HOME SCREEN ================= */
+const grid = document.getElementById("grid"), dock = document.getElementById("dock"), pager = document.getElementById("pager");
+const homeApps = [];
+let dragged = false;
+const RK = "recentApps";
+const getRecent = () => { try{ const a = JSON.parse(localStorage.getItem(RK)); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
+const setRecent = u => { try{ localStorage.setItem(RK, JSON.stringify([u, ...getRecent().filter(x => x !== u)].slice(0, 6))); }catch(e){} };
+
+function makeApp(p, url, src){
+  const a = document.createElement("a");
+  a.className = "app"; a.href = url; a.setAttribute("aria-label", p.title);
+  a.innerHTML = `<img class="ai" alt="" draggable="false"${src ? ` src="${esc(src)}"` : ""}><span class="al">${esc(p.title)}</span>`;
+  /* same as the Open link button: plain same-tab navigation */
+  a.addEventListener("click", e => { if (dragged){ e.preventDefault(); return; } setRecent(url); });
+  return a;
+}
+
+/* only projects whose Apple touch icon loads get a spot; 4 x 6 = 24 slots */
+function refreshHome(){
+  let n = 0;
+  homeApps.forEach(e => {
+    const show = !!e.src && n < 24;
+    if (show){ n++; if (e.el.hidden){ e.el.style.setProperty("--d", (n * .05) + "s"); e.el.classList.add("pop"); } }
+    e.el.hidden = !show; e.shown = show;
+  });
+  const have = homeApps.filter(e => e.shown);
+  const rec = getRecent().map(u => have.find(e => e.url === u)).filter(Boolean);
+  const list = [...rec, ...have.filter(e => !rec.includes(e))].slice(0, 6);
+  dock.replaceChildren(...list.map(e => makeApp(e.p, e.url, e.src)));
+}
+PROJECTS.forEach(p => {
+  const url = safeUrl(p.link); if (!url) return;
+  const el = makeApp(p, url); el.hidden = true; grid.appendChild(el);
+  const e = { p, url, el, src: "", shown: false }; homeApps.push(e);
+  getIcon(url).then(src => { if (src){ e.src = src; el.querySelector("img").src = src; refreshHome(); } });
+});
+addEventListener("pageshow", ev => { if (ev.persisted) refreshHome(); });
+
+/* pager: swipe / trackpad / mouse-drag / arrow keys / dots */
+let page = 1;
+const W = () => pager.clientWidth;
+function go(i, smooth = true){ pager.scrollTo({ left: i * W(), behavior: smooth && !reduce ? "smooth" : "auto" }); }
+const dotBtns = [...document.querySelectorAll("#dots button")];
+dotBtns.forEach(b => b.onclick = () => go(+b.dataset.go));
+pager.addEventListener("scroll", () => {
+  const i = Math.round(pager.scrollLeft / W());
+  if (i !== page){
+    page = i;
+    root.dataset.page = page === 1 ? "home" : "orig";
+    dotBtns.forEach((d, k) => d.setAttribute("aria-current", k === page ? "true" : "false"));
+  }
+}, { passive: true });
+addEventListener("resize", () => go(page, false));
+addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowLeft" && page === 1) go(0);
+  else if (e.key === "ArrowRight" && page === 0) go(1);
+});
+/* mouse drag on the home screen (touch and trackpads already scroll natively) */
+let drag = null;
+document.getElementById("home").addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  drag = { x: e.clientX, s: pager.scrollLeft, moved: false };
+});
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) > 6){ drag.moved = true; dragged = true; pager.classList.add("dragging"); }
+  if (drag.moved) pager.scrollLeft = drag.s - dx;
+});
+function endDrag(){
+  if (!drag) return;
+  const moved = drag.moved; drag = null;
+  if (moved){
+    pager.classList.remove("dragging");
+    go(pager.scrollLeft / W() < .8 ? 0 : 1);
+    setTimeout(() => dragged = false, 0);
+  }
+}
+addEventListener("pointerup", endDrag);
+addEventListener("pointercancel", endDrag);
 
 /* theme toggle with a circular colour wipe */
 const toggle = document.getElementById("toggle");
